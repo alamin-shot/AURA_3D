@@ -87,7 +87,9 @@ export default function MagneticButton({
   if (Tag === "a" && href) {
     return (
       <a href={href} {...commonProps} onClick={onClick}>
-        <span className="relative z-10">{children}</span>
+        <span className="relative z-10 flex justify-center items-center gap-2">
+          {children}
+        </span>
       </a>
     );
   }
@@ -101,7 +103,9 @@ export default function MagneticButton({
       >
         <span className="absolute -inset-full top-0 block h-full w-1/2 z-10 transform -skew-x-12 bg-white/10 opacity-0 group-hover:opacity-100 group-hover:animate-shimmer" />
       </span>
-      <span className="relative z-10">{children}</span>
+      <span className="relative z-10 flex justify-center items-center gap-2">
+        {children}
+      </span>
     </button>
   );
 }

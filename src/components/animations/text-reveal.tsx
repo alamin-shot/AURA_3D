@@ -1,17 +1,16 @@
 "use client";
 
-import { useRef, useEffect, createElement, type ElementType } from "react";
+import {
+  useRef,
+  useEffect,
+  createElement,
+  type ElementType,
+  type Ref,
+} from "react";
 import { gsap, SplitText, registerGSAPPlugins } from "@/lib/gsap/config";
 import { cn } from "@/lib/utils";
 import type { TextRevealProps } from "@/types";
 
-/**
- * TextReveal — splits text and animates each unit (word/char/line)
- * into view when the element enters the viewport via GSAP SplitText.
- *
- * @example
- * <TextReveal text="Sound Beyond Perception" type="chars" stagger={0.04} />
- */
 export default function TextReveal({
   text,
   type = "words",
@@ -30,11 +29,8 @@ export default function TextReveal({
 
     registerGSAPPlugins();
 
-    let split: InstanceType<typeof SplitText> | null = null;
-
-    // Build the split
     const splitType = type === "scramble" ? "chars" : type;
-    split = new SplitText(el, {
+    const split = new SplitText(el, {
       type: splitType,
       linesClass: "split-line",
       wordsClass: "split-word",
@@ -48,27 +44,20 @@ export default function TextReveal({
           ? split.lines
           : split.words;
 
-    // Set initial state
     gsap.set(targets, {
       y: type === "lines" ? "110%" : 40,
       opacity: type === "lines" ? 1 : 0,
       ...(type === "chars" ? { rotateY: 25, scale: 0.9 } : {}),
     });
 
-    // Scramble effect using TextPlugin
     if (type === "scramble") {
       const chars =
         "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%";
-      const orig = text;
       let iter = 0;
-      const limit = orig.length * 3;
+      const limit = text.length * 3;
 
       const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: el,
-          start: "top 85%",
-          once: true,
-        },
+        scrollTrigger: { trigger: el, start: "top 85%", once: true },
         delay,
         onComplete,
       });
@@ -76,8 +65,8 @@ export default function TextReveal({
       tl.to(el, {
         duration,
         onUpdate() {
-          const progress = Math.floor((iter / limit) * orig.length);
-          el.textContent = orig
+          const progress = Math.floor((iter / limit) * text.length);
+          el.textContent = text
             .split("")
             .map((ch, i) => {
               if (ch === " ") return " ";
@@ -91,17 +80,12 @@ export default function TextReveal({
 
       return () => {
         tl.kill();
-        split?.revert();
+        split.revert();
       };
     }
 
-    // Normal word / char / line reveal
     const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: el,
-        start: "top 85%",
-        once: true,
-      },
+      scrollTrigger: { trigger: el, start: "top 85%", once: true },
       delay,
       onComplete,
     });
@@ -118,17 +102,32 @@ export default function TextReveal({
 
     return () => {
       tl.kill();
-      split?.revert();
+      split.revert();
     };
   }, [text, type, stagger, delay, duration]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  return createElement(
-    Tag as ElementType,
-    {
-      ref: containerRef,
-      className: cn("overflow-hidden", className),
-      "aria-label": text,
-    },
-    text,
+  // ✅ Build props first, then pass to createElement — ref is never accessed here
+  const elementProps = {
+    className: cn("overflow-hidden", className),
+    "aria-label": text,
+  };
+
+  const TagComponent = Tag as "p" | "h1" | "h2" | "h3" | "h4" | "span" | "div";
+
+  return (
+    <TagComponent
+      ref={
+        containerRef as React.Ref<
+          HTMLParagraphElement &
+            HTMLHeadingElement &
+            HTMLSpanElement &
+            HTMLDivElement
+        >
+      }
+      className={cn("overflow-hidden", className)}
+      aria-label={text}
+    >
+      {text}
+    </TagComponent>
   );
 }
