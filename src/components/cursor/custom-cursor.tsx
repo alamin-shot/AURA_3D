@@ -127,7 +127,7 @@ export default function CustomCursor({
           opacity: config.opacity,
           border: config.border,
           backgroundColor:
-            variant === "button" ? "rgba(255,255,255,0.06)" : "transparent",
+            variant === "button" ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0)",
         }}
         transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
         aria-hidden="true"
