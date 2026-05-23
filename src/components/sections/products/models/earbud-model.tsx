@@ -30,7 +30,6 @@ import { useFrame } from "@react-three/fiber";
 import { Float } from "@react-three/drei";
 import * as THREE from "three";
 import {
-  createMetal,
   createGunmetal,
   createSilver,
   createGlow,
@@ -38,7 +37,6 @@ import {
   createMatte,
   createDarkMetal,
   createBrandMetal,
-  createLeather,
 } from "./material-presets";
 
 interface ModelProps {

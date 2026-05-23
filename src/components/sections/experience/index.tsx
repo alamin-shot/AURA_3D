@@ -1,10 +1,6 @@
 import ExperienceFilm from "./experience-film";
+import { FILM_STATS } from "@/config/experience_config/experience";
 
-/**
- * SERVER COMPONENT — cinematic brand film section static shell.
- * All interactivity (play state, cursor change, parallax) lives
- * in ExperienceFilm (CLIENT).
- */
 export default function ExperienceSection() {
   return (
     <section
@@ -12,7 +8,7 @@ export default function ExperienceSection() {
       className="relative section-padding overflow-hidden bg-[var(--bg-secondary)]"
       aria-label="Brand experience"
     >
-      {/* Top gradient fade */}
+      {/* Top/bottom gradient fades – blend with adjacent sections */}
       <div
         className="absolute top-0 inset-x-0 h-48 pointer-events-none"
         style={{
@@ -20,8 +16,6 @@ export default function ExperienceSection() {
         }}
         aria-hidden="true"
       />
-
-      {/* Bottom gradient fade */}
       <div
         className="absolute bottom-0 inset-x-0 h-48 pointer-events-none"
         style={{
@@ -68,17 +62,12 @@ export default function ExperienceSection() {
           </p>
         </div>
 
-        {/* Interactive film player — client component */}
+        {/* Interactive video player – CLIENT */}
         <ExperienceFilm />
 
-        {/* Static bottom stat strip */}
+        {/* Static stat strip */}
         <div className="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-4 pt-12 border-t border-[var(--border)]">
-          {[
-            { value: "4:12", label: "Film runtime" },
-            { value: "4K", label: "Production quality" },
-            { value: "2022", label: "First prototype" },
-            { value: "Osaka", label: "Where it began" },
-          ].map((s) => (
+          {FILM_STATS.map((s) => (
             <div key={s.label} className="flex flex-col gap-1">
               <span className="font-display font-bold text-2xl text-[var(--text-primary)]">
                 {s.value}

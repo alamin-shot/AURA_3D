@@ -110,8 +110,8 @@ const ProductViewerScene = memo(function ProductViewerScene({
         <fog attach="fog" args={[isDark ? "#04040e" : "#e4e8f2", 10, 24]} />
 
         <Suspense fallback={null}>
-          {productId === "aura-x1" && <HeadphoneModel color={color} />}
-          {productId === "aura-sphere" && <SpeakerModel color={color} />}
+          {productId === "aura-x1" && <HeadphoneModel />}
+          {productId === "aura-sphere" && <SpeakerModel />}
           {productId === "aura-pulse" && <EarbudModel color={color} />}
 
           <ContactShadows

@@ -1,45 +1,31 @@
 "use client";
 
-import { useRef } from "react";
+import React, { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Float } from "@react-three/drei";
 import * as THREE from "three";
-import {
-  createMetal,
-  createBrushedMetal,
-  createSilver,
-  createGlow,
-  createNeonGlow,
-  createDarkMetal,
-  createGlass,
-  createFabric,
-} from "./material-presets";
 
-export default function SpeakerModel({ color }: { color: string }) {
-  const bodyRef = useRef<THREE.Group>(null);
-  const ringRef = useRef<THREE.Mesh>(null);
-  const rippleGroup = useRef<THREE.Group>(null);
+export default function SIDRASpeaker() {
+  const speakerRef = useRef<THREE.Group>(null);
+  const waveformRef = useRef<THREE.Group>(null);
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
-    if (bodyRef.current) {
-      bodyRef.current.rotation.y += 0.0018;
-      // Levitation float
-      bodyRef.current.position.y = Math.sin(t * 0.8) * 0.04;
+
+    if (speakerRef.current) {
+      speakerRef.current.rotation.y = Math.sin(t * 0.25) * 0.06;
+      speakerRef.current.position.y = Math.sin(t * 0.7) * 0.04;
     }
-    // Rotating equatorial ring
-    if (ringRef.current) {
-      ringRef.current.rotation.z += 0.004;
-    }
-    // Ripples
-    if (rippleGroup.current) {
-      rippleGroup.current.children.forEach((child, i) => {
-        const scale = 0.5 + ((t * 0.3 + i * 0.4) % 1.5);
-        child.scale.setScalar(scale);
-        const mesh = child as THREE.Mesh;
-        const mat = mesh.material as THREE.MeshBasicMaterial;
-        if (mat && !Array.isArray(mat)) {
-          mat.opacity = 1 - scale / 2;
+
+    // Pulsing neon waveform
+    if (waveformRef.current) {
+      waveformRef.current.children.forEach((child, i) => {
+        if (
+          child instanceof THREE.Mesh &&
+          child.material instanceof THREE.MeshBasicMaterial
+        ) {
+          const pulse = Math.sin(t * 5.5 + i * 1.5) * 0.3 + 0.75;
+          child.material.opacity = pulse;
         }
       });
     }
@@ -47,207 +33,131 @@ export default function SpeakerModel({ color }: { color: string }) {
 
   return (
     <group>
-      <Float speed={0.5} floatIntensity={0.15}>
-        <group ref={bodyRef}>
-          {/* Main sphere – brushed aluminum, cut with equatorial gap */}
-          <mesh position={[0, 0.35, 0]}>
+      <Float speed={1.8} floatIntensity={0.15} rotationIntensity={0.08}>
+        <group ref={speakerRef} rotation={[Math.PI * -0.5, 0, 0]}>
+          {" "}
+          {/* ← Fixed orientation */}
+          {/* Main Outer Metallic Frame */}
+          <mesh position={[0, 0, 0]}>
+            <torusGeometry args={[1.65, 0.18, 24, 80]} />
+            <meshStandardMaterial
+              color="#aaaaaa"
+              metalness={0.92}
+              roughness={0.25}
+            />
+          </mesh>
+          {/* Glass Dome Cover */}
+          <mesh position={[0, 0, 0.12]}>
             <sphereGeometry
-              args={[1.15, 64, 64, 0, Math.PI * 2, 0, Math.PI * 0.45]}
+              args={[1.48, 64, 64, 0, Math.PI * 2, 0, Math.PI * 0.68]}
             />
-            <primitive
-              object={createBrushedMetal("#c8c8d8")}
-              attach="material"
-            />
-          </mesh>
-          <mesh position={[0, -0.35, 0]}>
-            <sphereGeometry
-              args={[1.15, 64, 64, Math.PI * 0.45, Math.PI * 0.55]}
-            />
-            <primitive
-              object={createBrushedMetal("#c8c8d8")}
-              attach="material"
+            <meshPhysicalMaterial
+              color="#aaccff"
+              metalness={0.05}
+              roughness={0}
+              transmission={0.75}
+              thickness={0.4}
+              envMapIntensity={0.8}
             />
           </mesh>
-
-          {/* Equatorial gap glow */}
-          <mesh position={[0, 0, 0]} rotation={[Math.PI / 2, 0, 0]}>
-            <torusGeometry args={[1.15, 0.03, 16, 80]} />
-            <primitive object={createNeonGlow(color, 2.5)} attach="material" />
-          </mesh>
-
-          {/* Transparent core dome – top section */}
-          <mesh position={[0, 0.6, 0]}>
-            <sphereGeometry
-              args={[1.0, 48, 48, 0, Math.PI * 2, 0, Math.PI * 0.25]}
-            />
-            <primitive object={createGlass()} attach="material" />
-          </mesh>
-
-          {/* Internal glowing crystal */}
-          <mesh position={[0, 0.55, 0]}>
-            <octahedronGeometry args={[0.25, 0]} />
-            <primitive object={createNeonGlow(color, 2.0)} attach="material" />
-          </mesh>
-
-          {/* Surface wireframe hex grid – fresnel effect (simplified) */}
-          <mesh>
-            <sphereGeometry args={[1.155, 36, 36]} />
-            <meshBasicMaterial
-              color={color}
-              wireframe
-              opacity={0.06}
-              transparent
+          {/* Inner Dark Housing */}
+          <mesh position={[0, 0, 0.08]}>
+            <torusGeometry args={[1.32, 0.13, 20, 80]} />
+            <meshStandardMaterial
+              color="#1a1a1a"
+              metalness={0.85}
+              roughness={0.35}
             />
           </mesh>
-
-          {/* Top driver plate */}
-          <mesh position={[0, 0.8, 0]}>
-            <cylinderGeometry args={[0.68, 0.72, 0.28, 48]} />
-            <primitive object={createDarkMetal()} attach="material" />
-          </mesh>
-          <mesh position={[0, 0.68, 0]}>
-            <torusGeometry args={[0.71, 0.03, 16, 52]} />
-            <primitive object={createSilver()} attach="material" />
-          </mesh>
-
-          {/* Woofer */}
-          <mesh position={[0, 0.5, 0]} rotation={[Math.PI / 2, 0, 0]}>
-            <coneGeometry args={[0.58, 0.32, 48, 1, true]} />
-            <primitive object={createFabric()} attach="material" />
-          </mesh>
-          <mesh position={[0, 0.28, 0]}>
-            <sphereGeometry
-              args={[0.12, 32, 32, 0, Math.PI * 2, 0, Math.PI / 2]}
-            />
-            <primitive object={createMetal("#8888a0", 0.1)} attach="material" />
-          </mesh>
-
-          {/* Tweeter */}
-          <mesh position={[0, 1.02, 0]}>
-            <sphereGeometry
-              args={[0.22, 36, 36, 0, Math.PI * 2, 0, Math.PI * 0.42]}
-            />
-            <primitive object={createGlow(color, 1.2)} attach="material" />
-          </mesh>
-          {([0, 30, 60, 90, 120, 150] as const).map((deg) => (
-            <mesh
-              key={deg}
-              position={[0, 1.0, 0]}
-              rotation={[0, THREE.MathUtils.degToRad(deg), 0]}
-            >
-              <boxGeometry args={[0.42, 0.012, 0.007]} />
-              <primitive object={createSilver()} attach="material" />
+          {/* === Central Glowing Speaker === */}
+          <group position={[0, 0, 0.25]}>
+            {/* Purple Backing */}
+            <mesh>
+              <circleGeometry args={[1.18]} />
+              <meshBasicMaterial
+                color="#4c1d95"
+                transparent
+                opacity={0.85}
+                side={THREE.DoubleSide}
+              />
             </mesh>
-          ))}
 
-          {/* Sound ripple rings (animated from woofer) */}
-          <group ref={rippleGroup}>
-            {[0, 0.15, 0.3, 0.45].map((_, i) => (
-              <mesh
-                key={`ripple-${i}`}
-                position={[0, 0.5, 0]}
-                rotation={[Math.PI / 2, 0, 0]}
-              >
-                <torusGeometry args={[0.6, 0.01, 8, 64]} />
+            {/* Concentric Glowing Rings */}
+            {[1.08, 0.88, 0.68, 0.45].map((radius, i) => (
+              <mesh key={i} position={[0, 0, 0.03 + i * 0.008]}>
+                <torusGeometry args={[radius, 0.022, 8, 72]} />
                 <meshBasicMaterial
-                  color={color}
-                  opacity={0.4}
+                  color="#c026d3"
                   transparent
+                  opacity={0.75}
                   blending={THREE.AdditiveBlending}
-                  depthWrite={false}
                 />
               </mesh>
             ))}
-          </group>
 
-          {/* Side radiators */}
-          {([0, Math.PI] as const).map((angle, i) => (
-            <group key={i} rotation={[0, angle, 0]}>
-              <mesh position={[1.18, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-                <cylinderGeometry args={[0.28, 0.28, 0.07, 36]} />
-                <primitive object={createFabric()} attach="material" />
-              </mesh>
-              <mesh position={[1.22, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-                <torusGeometry args={[0.29, 0.018, 8, 36]} />
-                <primitive object={createGlow(color, 0.6)} attach="material" />
-              </mesh>
-            </group>
-          ))}
-
-          {/* Rotating equatorial ring */}
-          <mesh ref={ringRef} rotation={[Math.PI / 2, 0, 0]}>
-            <torusGeometry args={[1.18, 0.025, 12, 100]} />
-            <primitive object={createSilver()} attach="material" />
-          </mesh>
-          {/* Tick marks on ring */}
-          {Array.from({ length: 24 }).map((_, i) => {
-            const angle = (i / 24) * Math.PI * 2;
-            return (
-              <mesh
-                key={`tick-${i}`}
-                position={[Math.cos(angle) * 1.18, 0, Math.sin(angle) * 1.18]}
-                rotation={[0, angle, 0]}
-              >
-                <boxGeometry args={[0.01, 0.01, 0.04]} />
-                <primitive object={createDarkMetal()} attach="material" />
-              </mesh>
-            );
-          })}
-
-          {/* Levitation base */}
-          <mesh position={[0, -1.05, 0]}>
-            <cylinderGeometry args={[0.85, 0.9, 0.2, 48]} />
-            <primitive object={createDarkMetal()} attach="material" />
-          </mesh>
-          {/* Levitation energy field */}
-          <mesh position={[0, -0.95, 0]}>
-            <torusGeometry args={[0.75, 0.04, 16, 64]} />
-            <meshBasicMaterial
-              color={color}
-              opacity={0.5}
-              transparent
-              blending={THREE.AdditiveBlending}
-              depthWrite={false}
-            />
-          </mesh>
-          {/* Vertical light pillars */}
-          {Array.from({ length: 8 }).map((_, i) => {
-            const angle = (i / 8) * Math.PI * 2;
-            return (
-              <mesh
-                key={`pillar-${i}`}
-                position={[
-                  Math.cos(angle) * 0.65,
-                  -0.85,
-                  Math.sin(angle) * 0.65,
-                ]}
-              >
-                <cylinderGeometry args={[0.015, 0.015, 0.3, 6]} />
+            {/* Neon Waveform (Heartbeat) */}
+            <group ref={waveformRef}>
+              <mesh position={[0, 0, 0.12]}>
+                <ringGeometry args={[0.08, 1.2, 120]} />
                 <meshBasicMaterial
-                  color={color}
-                  opacity={0.4}
+                  color="#ff00ff"
                   transparent
+                  opacity={0.9}
                   blending={THREE.AdditiveBlending}
-                  depthWrite={false}
+                  side={THREE.DoubleSide}
                 />
               </mesh>
-            );
-          })}
 
-          {/* Feet */}
-          {([0, 120, 240] as const).map((deg) => (
-            <mesh
-              key={deg}
-              position={[
-                Math.cos(THREE.MathUtils.degToRad(deg)) * 0.7,
-                -1.15,
-                Math.sin(THREE.MathUtils.degToRad(deg)) * 0.7,
-              ]}
-            >
-              <cylinderGeometry args={[0.062, 0.075, 0.085, 16]} />
-              <primitive object={createSilver()} attach="material" />
+              {/* Bright horizontal energy line */}
+              <mesh position={[0, 0, 0.13]}>
+                <planeGeometry args={[2.5, 0.055]} />
+                <meshBasicMaterial
+                  color="#ff22ff"
+                  transparent
+                  opacity={0.85}
+                  blending={THREE.AdditiveBlending}
+                />
+              </mesh>
+            </group>
+
+            {/* Center Core */}
+            <mesh position={[0, 0, 0.18]}>
+              <cylinderGeometry args={[0.13, 0.13, 0.1, 32]} />
+              <meshStandardMaterial
+                color="#111111"
+                metalness={0.95}
+                roughness={0.2}
+              />
             </mesh>
-          ))}
+          </group>
+          {/* Top Logo Plate */}
+          <mesh position={[0, 1.45, 0]} rotation={[0.25, 0, 0]}>
+            <planeGeometry args={[0.65, 0.2]} />
+            <meshStandardMaterial
+              color="#0f0f0f"
+              metalness={0.9}
+              roughness={0.3}
+            />
+          </mesh>
+          {/* "SIDRA" glowing text simulation */}
+          <mesh position={[0, 1.45, 0.05]} rotation={[0.25, 0, 0]}>
+            <planeGeometry args={[0.4, 0.08]} />
+            <meshBasicMaterial color="#ff00ff" transparent opacity={0.85} />
+          </mesh>
+          {/* Base Stand */}
+          <mesh position={[0, -1.65, 0]}>
+            <cylinderGeometry args={[0.48, 0.7, 0.45, 48]} />
+            <meshStandardMaterial
+              color="#444444"
+              metalness={0.8}
+              roughness={0.4}
+            />
+          </mesh>
+          {/* Bottom X Logo */}
+          <mesh position={[0, -1.9, 0.15]} rotation={[0.4, 0, 0]}>
+            <planeGeometry args={[0.38, 0.38]} />
+            <meshBasicMaterial color="#eeeeee" transparent opacity={0.7} />
+          </mesh>
         </group>
       </Float>
     </group>
