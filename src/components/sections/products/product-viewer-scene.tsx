@@ -126,13 +126,15 @@ const ProductViewerScene = memo(function ProductViewerScene({
           <GroundGlow color={color} isDark={isDark} />
         </Suspense>
 
+        {/* Move OrbitControls inside Suspense or ensure it's always rendered */}
         <OrbitControls
           enableDamping={VIEWER_CONFIG.orbit.enableDamping}
           dampingFactor={VIEWER_CONFIG.orbit.dampingFactor}
           minDistance={VIEWER_CONFIG.orbit.minDistance}
           maxDistance={VIEWER_CONFIG.orbit.maxDistance}
           maxPolarAngle={VIEWER_CONFIG.orbit.maxPolarAngle}
-          autoRotate={VIEWER_CONFIG.orbit.autoRotate}
+          autoRotate={false} // Disable autoRotate if models have their own rotation
+          autoRotateSpeed={2.0}
           enablePan={false}
         />
       </Canvas>

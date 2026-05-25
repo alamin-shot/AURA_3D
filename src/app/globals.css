@@ -38,7 +38,7 @@ section {
   padding-bottom: clamp(5rem, 12vw, 9rem);
 }
 
-section + section {
+section+section {
   margin-top: 0;
 }
 
@@ -78,50 +78,129 @@ section svg[aria-hidden="true"] {
 
 /* ── Animation Keyframes ────────────────────────────────── */
 @keyframes marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-50%);
+  }
 }
 
 @keyframes noise {
-  0%, 100% { transform: translate(0, 0); }
-  10% { transform: translate(-3%, -1%); }
-  20% { transform: translate(2%, 2%); }
-  30% { transform: translate(-1%, -3%); }
-  40% { transform: translate(3%, 1%); }
-  50% { transform: translate(-2%, 2%); }
-  60% { transform: translate(1%, -2%); }
-  70% { transform: translate(-3%, 3%); }
-  80% { transform: translate(2%, -1%); }
-  90% { transform: translate(-1%, 1%); }
+
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  10% {
+    transform: translate(-3%, -1%);
+  }
+
+  20% {
+    transform: translate(2%, 2%);
+  }
+
+  30% {
+    transform: translate(-1%, -3%);
+  }
+
+  40% {
+    transform: translate(3%, 1%);
+  }
+
+  50% {
+    transform: translate(-2%, 2%);
+  }
+
+  60% {
+    transform: translate(1%, -2%);
+  }
+
+  70% {
+    transform: translate(-3%, 3%);
+  }
+
+  80% {
+    transform: translate(2%, -1%);
+  }
+
+  90% {
+    transform: translate(-1%, 1%);
+  }
 }
 
 @keyframes scan {
-  0% { top: -2px; }
-  100% { top: 100%; }
+  0% {
+    top: -2px;
+  }
+
+  100% {
+    top: 100%;
+  }
 }
 
 @keyframes pulse-ring {
-  0% { transform: scale(1); opacity: 0.6; }
-  100% { transform: scale(1.6); opacity: 0; }
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
 }
 
 @keyframes gradient-shift {
-  0%, 100% { background-position: 0% 0%; }
-  50% { background-position: 100% 100%; }
+
+  0%,
+  100% {
+    background-position: 0% 0%;
+  }
+
+  50% {
+    background-position: 100% 100%;
+  }
 }
 
 @keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-12px); }
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-12px);
+  }
 }
 
 /* ── Utility Animations ─────────────────────────────────── */
-.animate-noise { animation: noise 0.4s steps(3) infinite; }
-.animate-scan { animation: scan 4s linear infinite; }
-.animate-pulse-ring { animation: pulse-ring 2s ease-out infinite; }
-.animate-gradient-shift { animation: gradient-shift 12s ease infinite; }
-.animate-float { animation: float 6s ease-in-out infinite; }
-.will-animate { will-change: transform, opacity; }
+.animate-noise {
+  animation: noise 0.4s steps(3) infinite;
+}
+
+.animate-scan {
+  animation: scan 4s linear infinite;
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2s ease-out infinite;
+}
+
+.animate-gradient-shift {
+  animation: gradient-shift 12s ease infinite;
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.will-animate {
+  will-change: transform, opacity;
+}
 
 /* ── Typography Helpers ─────────────────────────────────── */
 .text-gradient-primary {
@@ -153,4 +232,20 @@ section svg[aria-hidden="true"] {
   height: 1px;
   pointer-events: none;
   background: linear-gradient(90deg, transparent, var(--border), transparent);
+}
+
+
+@keyframes marquee-testimonials {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    /* Move left by exactly half the width because we duplicated the items */
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee-testimonials {
+  animation: marquee-testimonials 35s linear infinite;
 }

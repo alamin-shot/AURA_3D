@@ -1,9 +1,6 @@
 import { TESTIMONIALS } from "@/config/brand";
 import TestimonialSlider from "./testimonial-slider";
 
-/**
- * SERVER COMPONENT — static heading + passes data to client slider.
- */
 export default function TestimonialsSection() {
   return (
     <section
@@ -11,7 +8,6 @@ export default function TestimonialsSection() {
       className="relative section-padding bg-[var(--bg)] overflow-hidden"
       aria-label="What people say about AURA"
     >
-      {/* Static top decorative line */}
       <div
         className="absolute top-0 inset-x-0 h-px pointer-events-none"
         style={{
@@ -22,7 +18,6 @@ export default function TestimonialsSection() {
       />
 
       <div className="container-aura">
-        {/* Static header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-16">
           <div>
             <span className="inline-block mb-4 text-xs font-mono tracking-[0.2em] uppercase text-brand-secondary">
@@ -45,7 +40,6 @@ export default function TestimonialsSection() {
           </p>
         </div>
 
-        {/* Client drag slider */}
         <TestimonialSlider testimonials={[...TESTIMONIALS]} />
       </div>
     </section>

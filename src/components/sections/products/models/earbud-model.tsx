@@ -44,18 +44,23 @@ interface ModelProps {
 }
 
 export default function EarbudModel({ color }: ModelProps) {
+  const sceneRef = useRef<THREE.Group>(null);
   const caseRef = useRef<THREE.Group>(null);
 
   useFrame(({ clock }) => {
+    // Continuous auto-rotation for the whole scene
+    if (sceneRef.current) {
+      sceneRef.current.rotation.y += 0.005;
+    }
+    // Slow case sway, gentle
     if (caseRef.current) {
-      // Slow case rotation, gentle
       caseRef.current.rotation.y =
         Math.sin(clock.getElapsedTime() * 0.18) * 0.35;
     }
   });
 
   return (
-    <group position={[0, 0.1, 0]}>
+    <group ref={sceneRef} position={[0, 0.1, 0]}>
       {/* ── Charging Case ── */}
       <Float speed={0.45} floatIntensity={0.1}>
         <group ref={caseRef}>
