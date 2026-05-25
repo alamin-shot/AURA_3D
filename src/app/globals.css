@@ -22,12 +22,19 @@
 .light {
   --bg: #f2f2f8;
   --bg-secondary: #e8e8f2;
-  --surface: rgba(0, 0, 0, 0.03);
+  /* Surface needs more opacity so cards are visible on the light bg */
+  --surface: rgba(0, 0, 0, 0.05);
   --text-primary: #0d0d1a;
   --text-secondary: rgba(13, 13, 26, 0.65);
   --text-muted: rgba(13, 13, 26, 0.4);
-  --border: rgba(13, 13, 26, 0.08);
-  --border-subtle: rgba(13, 13, 26, 0.04);
+  --border: rgba(13, 13, 26, 0.1);
+  --border-subtle: rgba(13, 13, 26, 0.05);
+  /* Brand colors stay the same — they're vivid enough on light bg */
+  --brand-primary: #00f5d4;
+  /* slightly deeper teal so it pops on white */
+  --brand-plasma: #6a20b8;
+  --brand-secondary: #d4005c;
+  --brand-accent: #c89e00;
 }
 
 /* ── Section Spacing — Prevents Stacking/Overlap ───────── */
@@ -53,6 +60,13 @@ section+section {
 /* ── Glass Effect ───────────────────────────────────────── */
 .glass {
   background: rgba(8, 8, 16, 0.7);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* Light-mode glass: white-tinted frosted panel */
+.light .glass {
+  background: rgba(242, 242, 248, 0.75);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
 }

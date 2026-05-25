@@ -17,16 +17,16 @@ export default function HeroThreeScene() {
     >
       <EnvironmentSetup
         showStars
-        starCount={2800}
+        starCount={1200}  // was 2800
         ambientIntensity={0.25}
         pointLightColor="#00f5d4"
         pointLightIntensity={1.8}
       />
       <ParticleField
-        count={2200}
+        count={800}
         colors={["#00f5d4", "#7928ca", "#ff006e", "#ffffff"]}
         movementPattern="vortex"
-        size={0.016}
+        size={0.02}
         spread={8}
         speed={0.22}
       />
