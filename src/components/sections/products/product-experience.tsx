@@ -14,6 +14,7 @@ const ProductViewerWrapper = dynamic(() => import("./product-viewer-wrapper"), {
 export default function ProductExperience({ products }: { products: ProductItem[] }) {
   const [activeId, setActiveId] = useState(products[0].id);
   const [inView, setInView] = useState(false);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const sectionRef = useRef<HTMLDivElement>(null);
   const active = products.find((p) => p.id === activeId) ?? products[0];
 
@@ -23,10 +24,7 @@ export default function ProductExperience({ products }: { products: ProductItem[
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true);
-          observer.disconnect();
-        }
+        setInView(entry.isIntersecting);
       },
       { rootMargin: "200px" },
     );
@@ -34,6 +32,12 @@ export default function ProductExperience({ products }: { products: ProductItem[
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (inView) {
+      setHasLoadedOnce(true);
+    }
+  }, [inView]);
 
   return (
     <div ref={sectionRef} className="grid grid-cols-1 xl:grid-cols-[1fr_520px] gap-12 xl:gap-16 items-start">
@@ -44,7 +48,11 @@ export default function ProductExperience({ products }: { products: ProductItem[
         </AnimatePresence>
       </div>
       <div className="min-h-[400px]">
-        {inView ? <ProductViewerWrapper product={active} /> : <ViewerPlaceholder />}
+        {hasLoadedOnce ? (
+          <ProductViewerWrapper product={active} inView={inView} />
+        ) : (
+          <ViewerPlaceholder />
+        )}
       </div>
     </div>
   );

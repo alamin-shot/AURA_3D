@@ -16,10 +16,12 @@ const ProductViewerScene = dynamic(() => import("./product-viewer-scene"), {
 
 interface ProductViewerWrapperProps {
   product: ProductItem;
+  inView?: boolean;
 }
 
 export default function ProductViewerWrapper({
   product,
+  inView = true,
 }: ProductViewerWrapperProps) {
   return (
     <div className="relative">
@@ -38,7 +40,11 @@ export default function ProductViewerWrapper({
           transition={{ duration: 0.6 }}
         />
 
-        <ProductViewerScene productId={product.id} color={product.color} />
+        <ProductViewerScene
+          productId={product.id}
+          color={product.color}
+          frameloop={inView ? "always" : "never"}
+        />
 
         <AnimatePresence mode="wait">
           <motion.div

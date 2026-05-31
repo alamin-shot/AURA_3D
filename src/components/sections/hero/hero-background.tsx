@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import HUDCorners from "@/components/ui/svgs/hud-corners";
 import { cn } from "@/lib/utils";
@@ -14,13 +15,32 @@ interface HeroBackgroundProps {
 }
 
 export default function HeroBackground({ className }: HeroBackgroundProps) {
+  const [inView, setInView] = useState(true);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setInView(entry.isIntersecting);
+      },
+      { rootMargin: "100px" },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div
+      ref={containerRef}
       className={cn("absolute inset-0 overflow-hidden", className)}
       aria-hidden="true"
     >
       <div className="absolute inset-0 z-0">
-        <HeroThreeScene />
+        <HeroThreeScene frameloop={inView ? "always" : "never"} />
       </div>
 
       <div

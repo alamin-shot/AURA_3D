@@ -3,9 +3,7 @@
 import { useState, useRef, useCallback } from "react";
 import { useCursorContext } from "@/context/cursor-context";
 import { FILM_DATA } from "@/config/experience_config/experience";
-import FilmParticles from "./film-particles";
 import QualityBadge from "@/components/ui/badges/quality-badge";
-import FilmGrain from "@/components/ui/overlays/film-grain";
 import LetterboxBars from "@/components/ui/overlays/letterbox-bars";
 import FilmProgress from "@/components/ui/progress/film-progress";
 import FilmInfo from "@/components/ui/overlays/film-info";
@@ -14,11 +12,13 @@ import PlayButton from "@/components/ui/animateButtonVideo";
 export default function ExperienceFilm() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
-  const [progress, setProgress] = useState(0);
   const [controlsVisible, setControlsVisible] = useState(true);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [isBuffering, setIsBuffering] = useState(false);
+  const [showPoster, setShowPoster] = useState(true);
+
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
   const hideTimerRef = useRef<ReturnType<typeof setTimeout>>(null);
   const { setVariant, setText } = useCursorContext();
 
@@ -33,23 +33,30 @@ export default function ExperienceFilm() {
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) {
-      video.play().catch(() => {});
+      setIsBuffering(true);
+      setShowPoster(false);
+      video.play().catch(() => setIsBuffering(false));
       setIsPlaying(true);
     } else {
       video.pause();
       setIsPlaying(false);
+      setIsBuffering(false);
     }
   }, []);
 
   const handleTimeUpdate = () => {
     const video = videoRef.current;
-    if (!video || !video.duration) return;
-    setProgress(video.currentTime / video.duration);
+    const bar = progressBarRef.current;
+    if (!video || !bar || !video.duration) return;
+    bar.style.width = `${(video.currentTime / video.duration) * 100}%`;
   };
 
   const handleVideoEnded = () => {
     setIsPlaying(false);
-    setProgress(1);
+    setIsBuffering(false);
+    setShowPoster(true);
+    const bar = progressBarRef.current;
+    if (bar) bar.style.width = "100%";
   };
 
   const handleMouseEnter = () => {
@@ -64,12 +71,9 @@ export default function ExperienceFilm() {
     setIsHovered(false);
     setVariant("default");
     setText("");
-
     if (isPlaying) {
       clearHideTimer();
-      hideTimerRef.current = setTimeout(() => {
-        setControlsVisible(false);
-      }, 2000);
+      hideTimerRef.current = setTimeout(() => setControlsVisible(false), 2000);
     }
   };
 
@@ -78,7 +82,7 @@ export default function ExperienceFilm() {
   return (
     <div
       ref={containerRef}
-      className="relative w-full rounded-3xl overflow-hidden cursor-pointer group"
+      className="relative w-full rounded-3xl overflow-hidden cursor-pointer group bg-black"
       style={{ aspectRatio: "16/9" }}
       onClick={togglePlay}
       onMouseEnter={handleMouseEnter}
@@ -89,9 +93,18 @@ export default function ExperienceFilm() {
       tabIndex={0}
       onKeyDown={(e) => e.key === "Enter" && togglePlay()}
     >
-      {/* Loading spinner */}
-      {!isLoaded && (
-        <div className="absolute inset-0 flex items-center justify-center bg-brand-void/80 z-20">
+      {/* Poster image — shown before first play and after video ends */}
+      {showPoster && (
+        <img
+          src={FILM_DATA.poster}
+          alt="Video poster"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+      )}
+
+      {/* Buffering spinner */}
+      {isBuffering && (
+        <div className="absolute inset-0 flex items-center justify-center bg-black/50 z-20">
           <div className="w-10 h-10 border-2 border-brand-primary/30 border-t-brand-primary rounded-full animate-spin" />
         </div>
       )}
@@ -99,33 +112,25 @@ export default function ExperienceFilm() {
       <video
         ref={videoRef}
         src={FILM_DATA.videoSrc}
-        poster={FILM_DATA.poster}
         className="absolute inset-0 w-full h-full object-cover"
-        style={{ willChange: "transform" }}
         onTimeUpdate={handleTimeUpdate}
-        onCanPlay={() => setIsLoaded(true)}
-        onLoadedData={() => setIsLoaded(true)}
+        onWaiting={() => setIsBuffering(true)}
+        onPlaying={() => setIsBuffering(false)}
+        onCanPlay={() => setIsBuffering(false)}
+        onSeeked={() => setIsBuffering(false)}
         onEnded={handleVideoEnded}
         onClick={(e) => e.stopPropagation()}
         playsInline
         preload="metadata"
         muted
-        crossOrigin="anonymous"
-        disableRemotePlayback
       />
 
-      <FilmParticles />
       <LetterboxBars />
-      <FilmGrain />
       <QualityBadge />
 
-      <PlayButton visible={!isPlaying && isLoaded} isHovered={isHovered} />
-      <FilmProgress progress={progress} visible={showControls} />
-      <FilmInfo
-        title={FILM_DATA.title}
-        duration={FILM_DATA.duration}
-        visible={showControls}
-      />
+      <PlayButton visible={!isPlaying && !isBuffering} isHovered={isHovered} />
+      <FilmProgress ref={progressBarRef} visible={showControls} />
+      <FilmInfo title={FILM_DATA.title} duration={FILM_DATA.duration} visible={showControls} />
     </div>
   );
 }

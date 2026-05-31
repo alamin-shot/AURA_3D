@@ -8,12 +8,17 @@ import EnvironmentSetup from "@/components/three/environment-setup";
 import { THREE_OBJECTS } from "@/config/hero_config/hero";
 
 
-export default function HeroThreeScene() {
+export default function HeroThreeScene({
+  frameloop = "always",
+}: {
+  frameloop?: "always" | "demand" | "never";
+}) {
   return (
     <ThreeScene
       className="w-full h-full"
       camera={{ position: [0, 0, 6.5], fov: 52 }}
       dpr={[1, 1.5]}
+      frameloop={frameloop}
     >
       <EnvironmentSetup
         showStars

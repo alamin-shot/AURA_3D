@@ -2,7 +2,7 @@ export const FILM_DATA = {
   title: "The Anatomy of Sound — Official Film",
   duration: "0:12",
   videoSrc: "/aura-brand-film.mp4",
-  poster: "/poster.jpg",
+  poster: "/Poster.jpg",
   runtimeSeconds: 12,
 } as const;
 

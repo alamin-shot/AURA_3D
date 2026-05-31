@@ -22,11 +22,13 @@ const EarbudModel = dynamic(() => import("./models/earbud-model"), {
 interface ProductViewerSceneProps {
   productId: string;
   color: string;
+  frameloop?: "always" | "demand" | "never";
 }
 
 const ProductViewerScene = memo(function ProductViewerScene({
   productId,
   color,
+  frameloop = "always",
 }: ProductViewerSceneProps) {
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme !== "light";
@@ -35,6 +37,7 @@ const ProductViewerScene = memo(function ProductViewerScene({
     <div className="w-full h-full" style={{ background: "transparent" }}>
       <Canvas
         dpr={VIEWER_CONFIG.dpr}
+        frameloop={frameloop}
         camera={{
           position: VIEWER_CONFIG.camera.position,
           fov: VIEWER_CONFIG.camera.fov,

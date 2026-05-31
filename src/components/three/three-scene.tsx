@@ -20,11 +20,13 @@ export default function ThreeScene({
   className,
   camera = { position: [0, 0, 5], fov: 60 },
   dpr = [1, 2],
+  frameloop = "always",
 }: ThreeSceneProps) {
   return (
     <div className={cn("w-full h-full", className)} aria-hidden="true">
       <Canvas
         dpr={dpr}
+        frameloop={frameloop}
         camera={{
           position: camera.position,
           fov: camera.fov ?? 60,

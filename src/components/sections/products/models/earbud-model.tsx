@@ -1,30 +1,5 @@
 "use client";
 
-/**
- * AURA Pulse – True Wireless Earbuds + Charging Case
- *
- * Design language: "Quantum Droplets"
- * AirPods Pro aesthetics remixed with angular futurism and brand-color glow.
- * The case is a polished pebble; the earbuds are asymmetric teardrop forms
- * with visible touch zones and stem LED status lights.
- *
- * Geometry breakdown:
- *   Case:
- *     Body:      Capsule rotated sideways, gunmetal
- *     Lid seam:  Silver torus line
- *     Hinge:     Dark cylinder + glow dot
- *     LED strip: Tiny cylinder with neon glow
- *     Logo:      Engraved disc (darker than body)
- *   Each Earbud:
- *     Body:      Sphere (outer back = brand color, clearcoat)
- *     Touch cap: Smaller sphere dome, glowing
- *     Stem:      Slim capsule, dark anodised
- *     Ear tip:   Silicone donut (matte light grey)
- *     Status LED: Tiny neon dot on stem
- *     Vent:      Micro hole detail
- *   Connection beam: Additive arc between earbuds (subtle)
- */
-
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Float } from "@react-three/drei";

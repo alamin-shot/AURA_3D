@@ -145,6 +145,42 @@ section svg[aria-hidden="true"] {
   }
 }
 
+@keyframes noise-bg {
+  0% {
+    background-position: 0px 0px;
+  }
+  10% {
+    background-position: -20px -10px;
+  }
+  20% {
+    background-position: 40px 30px;
+  }
+  30% {
+    background-position: -10px -40px;
+  }
+  40% {
+    background-position: 30px 20px;
+  }
+  50% {
+    background-position: -30px 30px;
+  }
+  60% {
+    background-position: 10px -20px;
+  }
+  70% {
+    background-position: -40px 40px;
+  }
+  80% {
+    background-position: 20px -10px;
+  }
+  90% {
+    background-position: -10px 10px;
+  }
+  100% {
+    background-position: 0px 0px;
+  }
+}
+
 @keyframes scan {
   0% {
     top: -2px;
@@ -193,7 +229,7 @@ section svg[aria-hidden="true"] {
 
 /* ── Utility Animations ─────────────────────────────────── */
 .animate-noise {
-  animation: noise 0.4s steps(3) infinite;
+  animation: noise-bg 0.3s steps(4) infinite;
 }
 
 .animate-scan {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { gsap, ScrollTrigger, registerGSAPPlugins } from "@/lib/gsap/config";
+import { ScrollTrigger, registerGSAPPlugins } from "@/lib/gsap/config";
 
 interface UseScrollTriggerDebugOptions {
   enabled?: boolean;
@@ -111,3 +111,4 @@ export function useScrollTriggerDebug(
 
   return { refresh, killAll, logAll, count };
 }
+console.log("hello world");

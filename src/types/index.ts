@@ -80,6 +80,7 @@ export interface ThreeSceneProps {
   camera?: { position: [number, number, number]; fov?: number };
   controls?: boolean;
   dpr?: number | [number, number];
+  frameloop?: "always" | "demand" | "never";
 }
 
 export interface FloatingObjectProps {
